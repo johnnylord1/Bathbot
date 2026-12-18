@@ -1,0 +1,31 @@
+name: Validate DesgracadaoOsu fork
+
+on:
+  push:
+    branches: [desgracadao]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev libfreetype-dev libpng-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run tests with the full command set
+        run: cargo test --locked --workspace --features full
+      - name: Build the Linux bot with all features
+        run: cargo build --locked --release --package bathbot --features full
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bathbot-linux-x86_64
+          path: target/release/bathbot-twilight
+          if-no-files-found: error
