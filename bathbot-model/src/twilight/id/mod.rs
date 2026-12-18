@@ -24,7 +24,7 @@ pub use self::map::{ArchivedIdOption, IdRkyvMap};
 ///
 /// ```
 /// # use rkyv::Archive;
-/// use redlight::rkyv_util::id::IdRkyv;
+/// use bathbot_model::twilight::id::IdRkyv;
 /// use twilight_model::id::Id;
 ///
 /// #[derive(Archive)]

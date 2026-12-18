@@ -27,7 +27,7 @@ use super::{ArchivedId, IdRkyv};
 ///
 /// ```
 /// # use rkyv::Archive;
-/// use redlight::rkyv_util::id::IdRkyvMap;
+/// use bathbot_model::twilight::id::IdRkyvMap;
 /// use twilight_model::id::Id;
 ///
 /// #[derive(Archive)]
