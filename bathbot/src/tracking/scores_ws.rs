@@ -6,7 +6,12 @@ use rosu_v2::prelude::Score;
 use tokio::{net::TcpStream, sync::oneshot};
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, tungstenite::Message};
 
-use crate::{core::BotConfig, tracking::OsuTracking};
+use twilight_model::id::Id;
+
+use crate::{
+    core::{BotConfig, Context},
+    tracking::OsuTracking,
+};
 
 type WebSocket = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
@@ -61,6 +66,63 @@ impl ScoresWebSocket {
         tokio::spawn(Self::run(stream, keep));
 
         Ok(output)
+    }
+
+    /// Fallback for servers without `scores-ws`: poll the API's score feed.
+    ///
+    /// If `TRACK_ALL_CHANNEL` is set, every player that submits a score gets
+    /// tracked in that channel.
+    pub async fn poll_api() {
+        let interval = Duration::from_secs(15);
+
+        let track_all = std::env::var("TRACK_ALL_CHANNEL")
+            .ok()
+            .and_then(|id| id.trim().parse::<u64>().ok())
+            .filter(|&id| id != 0)
+            .map(Id::new);
+
+        // Give the bot some time to boot-up before processing scores
+        tokio::time::sleep(Duration::from_secs(30)).await;
+
+        let mut last_id = loop {
+            match Context::osu().scores().await {
+                Ok(batch) => break batch.scores.iter().map(|score| score.id).max().unwrap_or(0),
+                Err(err) => {
+                    warn!(?err, "Failed to fetch initial score feed");
+                    tokio::time::sleep(interval).await;
+                }
+            }
+        };
+
+        info!(last_id, "Polling the API score feed for tracking");
+
+        loop {
+            tokio::time::sleep(interval).await;
+
+            let batch = match Context::osu().scores().score_id(last_id).await {
+                Ok(batch) => batch,
+                Err(err) => {
+                    warn!(?err, "Failed to poll score feed");
+
+                    continue;
+                }
+            };
+
+            for score in batch.scores {
+                if score.id <= last_id {
+                    continue;
+                }
+
+                last_id = score.id;
+
+                if let (Some(channel), Some(_)) = (track_all, score.pp) {
+                    OsuTracking::ensure_tracked(score.user_id, score.mode, channel, score.id)
+                        .await;
+                }
+
+                OsuTracking::process_score(score);
+            }
+        }
     }
 
     async fn run(mut stream: WebSocket, disconnect: ScoresWebSocketDisconnect) {
