@@ -140,8 +140,16 @@ impl OsuTracking {
 
         let require = match Self::add_user(user_id, mode, channel, TrackEntryParams::new()).await {
             Ok(Some(require)) => require,
-            Ok(None) => return log!(info: user = user_id, ?mode, "Auto-tracked user"),
-            Err(err) => return log!(warn: user = user_id, ?mode, ?err, "Failed to auto-track user"),
+            Ok(None) => {
+                log!(info: user = user_id, ?mode, "Auto-tracked user");
+
+                return;
+            }
+            Err(err) => {
+                log!(warn: user = user_id, ?mode, ?err, "Failed to auto-track user");
+
+                return;
+            }
         };
 
         let user_args = crate::manager::redis::osu::UserArgsSlim::user_id(user_id).mode(mode);
@@ -160,8 +168,12 @@ impl OsuTracking {
         };
 
         match require.callback(&tops).await {
-            Ok(()) => log!(info: user = user_id, ?mode, "Auto-tracked user"),
-            Err(err) => log!(warn: user = user_id, ?mode, ?err, "Failed to auto-track user"),
+            Ok(()) => {
+                log!(info: user = user_id, ?mode, "Auto-tracked user");
+            }
+            Err(err) => {
+                log!(warn: user = user_id, ?mode, ?err, "Failed to auto-track user");
+            }
         }
     }
 
