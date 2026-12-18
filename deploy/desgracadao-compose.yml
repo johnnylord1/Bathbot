@@ -1,0 +1,43 @@
+name: bathbot
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bathbot
+      POSTGRES_DB: bathbot
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    command: >
+      postgres -c shared_buffers=16MB -c max_connections=20 -c work_mem=2MB
+      -c maintenance_work_mem=16MB -c effective_cache_size=64MB -c wal_buffers=1MB
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./db_password:/run/secrets/db_password:ro
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bathbot"]
+      interval: 10s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save "" --appendonly no --maxmemory 32mb --maxmemory-policy allkeys-lru
+    mem_limit: 48m
+  bot:
+    image: bathbot-desgracadao:ci
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+    env_file: .env
+    volumes:
+      - maps:/app/maps
+      - ./logs:/app/logs
+    mem_limit: 320m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    memswap_limit: 640m
+volumes:
+  db:
+  maps:
