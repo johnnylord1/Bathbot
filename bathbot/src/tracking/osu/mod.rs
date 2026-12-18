@@ -119,64 +119,6 @@ impl OsuTracking {
         }
     }
 
-    /// Track the user in the channel unless they're already tracked for the
-    /// mode in any channel. Scores from `score_id` onward are left out of the
-    /// initial top scores so that the triggering score still gets announced.
-    pub async fn ensure_tracked(
-        user_id: u32,
-        mode: GameMode,
-        channel: Id<ChannelMarker>,
-        score_id: u64,
-    ) {
-        let tracked = Self::users()
-            .read()
-            .unwrap()
-            .get(&user_id)
-            .is_some_and(|user| user.try_get(mode).is_some());
-
-        if tracked {
-            return;
-        }
-
-        let require = match Self::add_user(user_id, mode, channel, TrackEntryParams::new()).await {
-            Ok(Some(require)) => require,
-            Ok(None) => {
-                log!(info: user = user_id, ?mode, "Auto-tracked user");
-
-                return;
-            }
-            Err(err) => {
-                log!(warn: user = user_id, ?mode, ?err, "Failed to auto-track user");
-
-                return;
-            }
-        };
-
-        let user_args = crate::manager::redis::osu::UserArgsSlim::user_id(user_id).mode(mode);
-
-        let tops = match Context::osu_scores().top(100, false).exec(user_args).await {
-            Ok(mut tops) => {
-                tops.retain(|score| score.id < score_id);
-
-                tops
-            }
-            Err(err) => {
-                log!(warn: user = user_id, ?mode, ?err, "Failed to get top scores for auto-track");
-
-                Vec::new()
-            }
-        };
-
-        match require.callback(&tops).await {
-            Ok(()) => {
-                log!(info: user = user_id, ?mode, "Auto-tracked user");
-            }
-            Err(err) => {
-                log!(warn: user = user_id, ?mode, ?err, "Failed to auto-track user");
-            }
-        }
-    }
-
     #[must_use = "must call `RequireTopScores::callback`"]
     pub async fn add_user(
         user_id: u32,

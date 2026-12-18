@@ -6,12 +6,7 @@ use rosu_v2::prelude::Score;
 use tokio::{net::TcpStream, sync::oneshot};
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, tungstenite::Message};
 
-use twilight_model::id::Id;
-
-use crate::{
-    core::{BotConfig, Context},
-    tracking::OsuTracking,
-};
+use crate::{core::BotConfig, tracking::OsuTracking};
 
 type WebSocket = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
@@ -23,7 +18,7 @@ impl ScoresWebSocket {
 
     pub async fn connect() -> Result<ScoresWebSocketDisconnect> {
         let score_id = match fs::read_to_string(Self::RESUME_ID_PATH) {
-            Ok(content) => match content.parse::<u64>() {
+            Ok(content) => match content.trim().parse::<u64>() {
                 Ok(score_id) => Some(score_id),
                 Err(_) => {
                     error!(content, "Expected integer in `{}`", Self::RESUME_ID_PATH);
@@ -38,11 +33,35 @@ impl ScoresWebSocket {
             }
         };
 
-        let port = BotConfig::get().scores_ws_port;
-        let url = format!("ws://127.0.0.1:{port}");
+        // Keep retrying in the background if the feed is not up yet
+        let stream = match Self::open(score_id).await {
+            Ok(stream) => Some(stream),
+            Err(err) => {
+                warn!(?err, "Failed to connect scores websocket; retrying in the background");
 
+                None
+            }
+        };
+
+        let (output, keep) = ScoresWebSocketDisconnect::new();
+
+        tokio::spawn(Self::run(stream, keep, score_id));
+
+        Ok(output)
+    }
+
+    /// `SCORES_WS_URL` points to the score feed, e.g. the game server's
+    /// internal websocket; defaults to a local `scores-ws` instance.
+    fn url() -> String {
+        match std::env::var("SCORES_WS_URL") {
+            Ok(url) if !url.trim().is_empty() => url.trim().to_owned(),
+            _ => format!("ws://127.0.0.1:{}", BotConfig::get().scores_ws_port),
+        }
+    }
+
+    async fn open(score_id: Option<u64>) -> Result<WebSocket> {
         let timeout = Duration::from_secs(5);
-        let connect_fut = tokio_tungstenite::connect_async(url);
+        let connect_fut = tokio_tungstenite::connect_async(Self::url());
 
         let mut stream = match tokio::time::timeout(timeout, connect_fut).await {
             Ok(Ok((stream, _))) => stream,
@@ -61,94 +80,80 @@ impl ScoresWebSocket {
             .await
             .wrap_err("Failed to send initial message")?;
 
-        let (output, keep) = ScoresWebSocketDisconnect::new();
-
-        tokio::spawn(Self::run(stream, keep));
-
-        Ok(output)
+        Ok(stream)
     }
 
-    /// Fallback for servers without `scores-ws`: poll the API's score feed.
-    ///
-    /// If `TRACK_ALL_CHANNEL` is set, every player that submits a score gets
-    /// tracked in that channel.
-    pub async fn poll_api() {
-        let interval = Duration::from_secs(15);
-
-        let track_all = std::env::var("TRACK_ALL_CHANNEL")
-            .ok()
-            .and_then(|id| id.trim().parse::<u64>().ok())
-            .filter(|&id| id != 0)
-            .map(Id::new);
-
-        // Give the bot some time to boot-up before processing scores
-        tokio::time::sleep(Duration::from_secs(30)).await;
-
-        let mut last_id = loop {
-            match Context::osu().scores().await {
-                Ok(batch) => break batch.scores.iter().map(|score| score.id).max().unwrap_or(0),
-                Err(err) => {
-                    warn!(?err, "Failed to fetch initial score feed");
-                    tokio::time::sleep(interval).await;
-                }
-            }
-        };
-
-        info!(last_id, "Polling the API score feed for tracking");
-
-        loop {
-            tokio::time::sleep(interval).await;
-
-            let batch = match Context::osu().scores().score_id(last_id).await {
-                Ok(batch) => batch,
-                Err(err) => {
-                    warn!(?err, "Failed to poll score feed");
-
-                    continue;
-                }
-            };
-
-            for score in batch.scores {
-                if score.id <= last_id {
-                    continue;
-                }
-
-                last_id = score.id;
-
-                if let (Some(channel), Some(_)) = (track_all, score.pp) {
-                    OsuTracking::ensure_tracked(score.user_id, score.mode, channel, score.id)
-                        .await;
-                }
-
-                OsuTracking::process_score(score);
-            }
-        }
-    }
-
-    async fn run(mut stream: WebSocket, disconnect: ScoresWebSocketDisconnect) {
+    async fn run(
+        mut stream: Option<WebSocket>,
+        disconnect: ScoresWebSocketDisconnect,
+        mut last_id: Option<u64>,
+    ) {
         let ScoresWebSocketDisconnect { mut tx, mut rx } = disconnect;
 
-        let Some((disconnect_tx, disconnect_rx)) = tx.take().zip(rx.take()) else {
+        let Some((disconnect_tx, mut disconnect_rx)) = tx.take().zip(rx.take()) else {
             return;
         };
 
-        tokio::select! {
-            _ = Self::read(&mut stream) => error!("Scores websocket stream ended"),
-            _ = disconnect_rx => {
-                Self::disconnect(stream).await;
-                let _: Result<_, _> = disconnect_tx.send(());
-            },
+        let mut boot_delay = true;
+
+        loop {
+            if let Some(mut ws) = stream.take() {
+                tokio::select! {
+                    _ = Self::read(&mut ws, &mut last_id, boot_delay) => {
+                        warn!("Scores websocket stream ended; reconnecting...")
+                    }
+                    _ = &mut disconnect_rx => {
+                        Self::disconnect(ws).await;
+                        let _: Result<_, _> = disconnect_tx.send(());
+
+                        return;
+                    },
+                }
+
+                boot_delay = false;
+            }
+
+            let mut backoff = 1;
+
+            stream = loop {
+                tokio::select! {
+                    _ = tokio::time::sleep(Duration::from_secs(backoff)) => {}
+                    _ = &mut disconnect_rx => {
+                        if let Some(score_id) = last_id {
+                            Self::store_resume_id(score_id);
+                        }
+
+                        let _: Result<_, _> = disconnect_tx.send(());
+
+                        return;
+                    }
+                }
+
+                match Self::open(last_id).await {
+                    Ok(stream) => {
+                        info!("Reconnected scores websocket");
+
+                        break Some(stream);
+                    }
+                    Err(err) => {
+                        warn!(?err, "Failed to reconnect scores websocket");
+                        backoff = (backoff * 2).min(60);
+                    }
+                }
+            };
         }
     }
 
-    async fn read(stream: &mut WebSocket) {
+    async fn read(stream: &mut WebSocket, last_id: &mut Option<u64>, boot_delay: bool) {
         const STORE_AT_INDEX: usize = 1050;
 
         let mut index = 0;
 
         // Give the bot some time to boot-up before processing scores
-        let delay = Duration::from_secs(30);
-        tokio::time::sleep(delay).await;
+        if boot_delay {
+            let delay = Duration::from_secs(30);
+            tokio::time::sleep(delay).await;
+        }
 
         while let Some(res) = stream.next().await {
             let bytes = match res {
@@ -175,6 +180,7 @@ impl ScoresWebSocket {
             };
 
             index += 1;
+            *last_id = Some(score.id);
 
             // Let's make things more robust by storing a resume id
             // continuously so that unexpected crashes which prevent the

@@ -285,10 +285,6 @@ impl Context {
             Ok(disconnect) => {
                 *Self::get().scores_ws_disconnect.lock().unwrap() = Some(disconnect);
             }
-            Err(err) if std::env::var("OSU_API_BASE").is_ok() => {
-                info!(?err, "No scores websocket; polling the API score feed instead");
-                tokio::spawn(ScoresWebSocket::poll_api());
-            }
             Err(err) => warn!(?err, "Failed to connect scores websocket"),
         };
 
