@@ -34,7 +34,7 @@ pub struct Link {
 #[flags(EPHEMERAL)]
 pub struct Unlink;
 
-async fn slash_link(command: InteractionCommand) -> Result<()> {
+async fn slash_link(mut command: InteractionCommand) -> Result<()> {
     let Link { name } = Link::from_interaction(command.input_data())?;
     let author = command.user()?;
     let name = name.trim();
