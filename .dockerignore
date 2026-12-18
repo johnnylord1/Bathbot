@@ -1,0 +1,10 @@
+**
+!deploy/
+!deploy/website/
+!deploy/website/**
+!bathbot-cards/
+!bathbot-cards/assets/
+!bathbot-cards/assets/**
+!target/
+!target/release/
+!target/release/bathbot-twilight

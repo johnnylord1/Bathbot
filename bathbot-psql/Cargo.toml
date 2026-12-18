@@ -12,7 +12,7 @@ futures = { workspace = true }
 rkyv = { workspace = true }
 rosu-v2 = { workspace = true }
 smallvec = { workspace = true }
-sqlx = { version = "0.8.3", default-features = false, features = ["json", "macros", "postgres", "runtime-tokio-rustls", "time"] }
+sqlx = { version = "0.8.3", default-features = false, features = ["json", "macros", "migrate", "postgres", "runtime-tokio-rustls", "time"] }
 time = { workspace = true }
 tokio = { workspace = true, features = ["io-util", "time"] }
 tracing = { workspace = true }

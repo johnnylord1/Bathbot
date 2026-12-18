@@ -27,6 +27,13 @@ impl Database {
         self.pool.acquire().await
     }
 
+    /// Applies the project's schema migrations for a managed deployment.
+    pub async fn migrate(&self) -> Result<()> {
+        sqlx::migrate!().run(&self.pool).await?;
+
+        Ok(())
+    }
+
     /// Retrieves a connection and immediately begins a new transaction.
     pub(crate) async fn begin(&self) -> Result<Transaction<'static, Postgres>, SqlxError> {
         self.pool.begin().await

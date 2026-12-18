@@ -24,8 +24,14 @@ jobs:
         run: cargo test --locked --workspace --features full
       - name: Build the Linux bot with all features
         run: cargo build --locked --release --package bathbot-twilight --features full
+      - name: Package the runtime container
+        run: |
+          docker build --file deploy/Dockerfile --tag bathbot-desgracadao:ci .
+          docker save bathbot-desgracadao:ci | gzip > bathbot-container.tar.gz
       - uses: actions/upload-artifact@v4
         with:
           name: bathbot-linux-x86_64
-          path: target/release/bathbot-twilight
+          path: |
+            target/release/bathbot-twilight
+            bathbot-container.tar.gz
           if-no-files-found: error

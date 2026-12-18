@@ -173,6 +173,10 @@ impl Context {
         let psql =
             Database::new(&config.database_url).wrap_err("Failed to create database client")?;
 
+        if std::env::var("BATHBOT_AUTO_MIGRATE").as_deref() == Ok("1") {
+            psql.migrate().await.wrap_err("Failed to migrate database")?;
+        }
+
         // Connect to discord API
         let (http, application_id) = discord::http(config)
             .await
