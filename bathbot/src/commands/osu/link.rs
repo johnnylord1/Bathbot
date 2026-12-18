@@ -1,6 +1,6 @@
 use bathbot_macros::{SlashCommand, command};
 use bathbot_util::{
-    MessageBuilder,
+    Authored, MessageBuilder,
     constants::{GENERAL_ISSUE, OSU_API_ISSUE},
 };
 use eyre::{Report, Result};

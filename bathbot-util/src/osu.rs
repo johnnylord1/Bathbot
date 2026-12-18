@@ -10,7 +10,7 @@ use rosu_v2::prelude::{
     Score, ScoreStatistics,
 };
 
-use crate::{constants::OSU_BASE, matcher, numbers::round};
+use crate::{matcher, numbers::round};
 
 // <https://github.com/ppy/osu-queue-score-statistics/blob/45cd68bb1ec974ee433a9cb649e412a3376b130e/osu.Server.Queues.ScoreStatisticsProcessor/Processors/TotalScoreProcessor.cs#L91-L116>
 const TO_NEXT_LEVEL: [u64; 123] = [
