@@ -23,7 +23,7 @@ jobs:
       - name: Run tests with the full command set
         run: cargo test --locked --workspace --features full
       - name: Build the Linux bot with all features
-        run: cargo build --locked --release --package bathbot --features full
+        run: cargo build --locked --release --package bathbot-twilight --features full
       - uses: actions/upload-artifact@v4
         with:
           name: bathbot-linux-x86_64
