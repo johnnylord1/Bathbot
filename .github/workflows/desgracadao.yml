@@ -27,6 +27,14 @@ jobs:
       - name: Package the runtime container
         run: |
           docker build --file deploy/Dockerfile --tag bathbot-desgracadao:ci .
+          docker run --rm --entrypoint /bin/sh bathbot-desgracadao:ci -ec '
+            test -r /app/.env
+            test -r /app/website/assets/auth/auth.hbs
+            test -r /app/card-assets/fonts/Roboto-Regular.ttf
+            test -w /app/maps
+            ldd /usr/local/bin/bathbot-twilight > /tmp/bathbot-libs
+            if grep "not found" /tmp/bathbot-libs; then exit 1; fi
+          '
           docker save bathbot-desgracadao:ci | gzip > bathbot-container.tar.gz
       - uses: actions/upload-artifact@v4
         with:
