@@ -158,6 +158,8 @@ impl ScoresWebSocket {
         while let Some(res) = stream.next().await {
             let bytes = match res {
                 Ok(Message::Binary(bytes)) => bytes,
+                // Keep-alive frames; tungstenite answers pings on its own
+                Ok(Message::Ping(_) | Message::Pong(_)) => continue,
                 Ok(msg) => {
                     warn!(?msg, "Expected binary message");
 

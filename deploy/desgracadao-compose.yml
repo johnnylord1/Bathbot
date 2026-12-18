@@ -38,6 +38,13 @@ services:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
     memswap_limit: 640m
+    networks:
+      - default
+      - banchopy
+networks:
+  banchopy:
+    external: true
+    name: banchopy_default
 volumes:
   db:
   maps:
