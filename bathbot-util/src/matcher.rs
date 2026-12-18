@@ -228,13 +228,13 @@ define_regex! {
     ROLE_ID_MATCHER: r"<@&(\d+)>";
     MENTION_MATCHER: r"<@!?(\d+)>";
 
-    OSU_URL_USER_MATCHER: r"^https://osu\.ppy\.sh/u(?:sers)?/(?:(\d+)|(\w+))$";
+    OSU_URL_USER_MATCHER: r"^https://(?:osu\.ppy\.sh|(?:osu\.)?desgracadaoosu\.games)/u(?:sers)?/(?:(\d+)|(\w+))$";
 
-    OSU_URL_MAP_NEW_MATCHER: r"https://osu\.ppy\.sh/beatmapsets/(\d+)(?:(?:/?#(?:osu|mania|taiko|fruits)|<#\d+>)/(\d+))?";
-    OSU_URL_MAP_OLD_MATCHER: r"https://osu\.ppy\.sh/b(?:eatmaps)?/(\d+)";
-    OSU_URL_MAPSET_OLD_MATCHER: r"https://osu\.ppy\.sh/s/(\d+)";
+    OSU_URL_MAP_NEW_MATCHER: r"https://(?:osu\.ppy\.sh|(?:osu\.)?desgracadaoosu\.games)/beatmapsets/(\d+)(?:(?:/?#(?:osu|mania|taiko|fruits)|<#\d+>)/(\d+))?";
+    OSU_URL_MAP_OLD_MATCHER: r"https://(?:osu\.ppy\.sh|(?:osu\.)?desgracadaoosu\.games)/b(?:eatmaps)?/(\d+)";
+    OSU_URL_MAPSET_OLD_MATCHER: r"https://(?:osu\.ppy\.sh|(?:osu\.)?desgracadaoosu\.games)/s/(\d+)";
 
-    OSU_URL_MATCH_MATCHER: r"https://osu\.ppy\.sh/(?:community/matches|mp)/(\d+)";
+    OSU_URL_MATCH_MATCHER: r"https://(?:osu\.ppy\.sh|(?:osu\.)?desgracadaoosu\.games)/(?:community/matches|mp)/(\d+)";
 
     MOD_PLUS_MATCHER: r"^\+(\w+)!?$";
     MOD_MINUS_MATCHER: r"^-(\w+)!$";
@@ -245,7 +245,7 @@ define_regex! {
 
     SEVEN_TWO_SEVEN: "(?P<num>7[.,]?2[.,]?7)";
 
-    OSU_SCORE_URL_MATCHER: r"https://osu\.ppy\.sh/scores/(?:(osu|taiko|mania|fruits)/)?(\d+)";
+    OSU_SCORE_URL_MATCHER: r"https://(?:osu\.ppy\.sh|(?:osu\.)?desgracadaoosu\.games)/scores/(?:(osu|taiko|mania|fruits)/)?(\d+)";
 
     APPROVED_SKIN_SITE: r"^https://(?:(?:www\.)?(?:drive\.google\.com|dropbox\.com|mega\.nz|mediafire\.com|(?:gist\.)?github\.com)/.*$|(?:skins\.osuck\.net/skins|osu\.ppy\.sh/community/forums/topics)/\d+.*|link.issou.best/skin/\d+$|skins\.osuck\.net/(?:authors|users)/\d+)";
 

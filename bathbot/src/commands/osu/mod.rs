@@ -91,7 +91,6 @@ mod daily_challenge;
 mod fix;
 mod graphs;
 mod leaderboard;
-#[cfg(feature = "server")]
 mod link;
 mod map;
 mod map_search;

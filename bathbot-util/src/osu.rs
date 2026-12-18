@@ -311,7 +311,7 @@ pub fn flag_url_svg(country_code: &str) -> String {
     };
 
     let url = format!(
-        "{OSU_BASE}assets/images/flags/{:x}-{:x}.svg",
+        "https://osu.ppy.sh/assets/images/flags/{:x}-{:x}.svg",
         byte0.to_ascii_uppercase() as u32 + OFFSET,
         byte1.to_ascii_uppercase() as u32 + OFFSET
     );

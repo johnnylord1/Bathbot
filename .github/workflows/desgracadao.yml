@@ -21,15 +21,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Run tests with the full command set
-        run: cargo test --locked --workspace --features full
+        run: cargo test --locked --workspace --features global_slash
       - name: Build the Linux bot with all features
-        run: cargo build --locked --release --package bathbot-twilight --features full
+        run: cargo build --locked --release --package bathbot-twilight --features global_slash
       - name: Package the runtime container
         run: |
           docker build --file deploy/Dockerfile --tag bathbot-desgracadao:ci .
           docker run --rm --entrypoint /bin/sh bathbot-desgracadao:ci -ec '
             test -r /app/.env
-            test -r /app/website/assets/auth/auth.hbs
             test -r /app/card-assets/fonts/Roboto-Regular.ttf
             test -w /app/maps
             ldd /usr/local/bin/bathbot-twilight > /tmp/bathbot-libs

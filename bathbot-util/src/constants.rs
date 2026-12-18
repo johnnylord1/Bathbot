@@ -9,10 +9,10 @@ pub const DESCRIPTION_SIZE: usize = 4096;
 pub const FIELD_VALUE_SIZE: usize = 1024;
 
 // osu!
-pub const OSU_BASE: &str = "https://osu.ppy.sh/";
+pub const OSU_BASE: &str = "https://desgracadaoosu.games/";
 /// FIXME: Endpoint is sometimes wrong so avoid using it, see issue #426
 pub const MAP_THUMB_URL: &str = "https://b.ppy.sh/thumb/";
-pub const AVATAR_URL: &str = "https://a.ppy.sh/";
+pub const AVATAR_URL: &str = "https://a.desgracadaoosu.games/";
 pub const HUISMETBENEN: &str = "https://api.snipe.huismetbenen.nl/";
 pub const KITTENROLEPLAY: &str = "https://flashlight.moe/api/snipes/";
 pub const RELAX_API: &str = "https://rx.stanr.info/api";
@@ -27,12 +27,12 @@ pub const TWITCH_VIDEOS_ENDPOINT: &str = "https://api.twitch.tv/helix/videos";
 pub const TWITCH_OAUTH: &str = "https://id.twitch.tv/oauth2/token";
 
 // Error messages
-pub const GENERAL_ISSUE: &str = "Something went wrong, blame bade";
-pub const OSU_API_ISSUE: &str = "Some issue with the osu api, blame bade";
-pub const ORDR_ISSUE: &str = "Some issue with the o!rdr api, blame bade";
-pub const OSEKAI_ISSUE: &str = "Some issue with the osekai api, blame bade";
-pub const OSUSTATS_API_ISSUE: &str = "Some issue with the osustats api, blame bade";
-pub const TWITCH_API_ISSUE: &str = "Some issue with the twitch api, blame bade";
+pub const GENERAL_ISSUE: &str = "Something went wrong";
+pub const OSU_API_ISSUE: &str = "Some issue with the osu api";
+pub const ORDR_ISSUE: &str = "Some issue with the o!rdr api";
+pub const OSEKAI_ISSUE: &str = "Some issue with the osekai api";
+pub const OSUSTATS_API_ISSUE: &str = "Some issue with the osustats api";
+pub const TWITCH_API_ISSUE: &str = "Some issue with the twitch api";
 pub const THREADS_UNAVAILABLE: &str = "Cannot start new thread from here";
 
 // Discord error codes

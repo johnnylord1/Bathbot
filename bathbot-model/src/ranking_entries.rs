@@ -313,7 +313,7 @@ impl RankingKind {
             }
             Self::PpCountry {
                 country,
-                country_code,
+                country_code: _,
                 mode,
             } => {
                 let text = format!(
@@ -322,15 +322,13 @@ impl RankingKind {
                     mode = mode_str(*mode),
                 );
 
-                let url = format!(
-                    "https://osu.ppy.sh/rankings/{mode}/performance?country={country_code}",
-                );
+                let url = String::from("https://desgracadaoosu.games/#ranking");
 
                 EmbedHeader::title(text, url)
             }
             Self::PpGlobal { mode } => {
                 let text = format!("Performance Ranking for osu!{mode}", mode = mode_str(*mode));
-                let url = format!("https://osu.ppy.sh/rankings/{mode}/performance");
+                let url = String::from("https://desgracadaoosu.games/#ranking");
 
                 EmbedHeader::title(text, url)
             }
@@ -340,7 +338,7 @@ impl RankingKind {
                     mode = mode_str(*mode),
                 );
 
-                let url = format!("https://osu.ppy.sh/rankings/{mode}/score");
+                let url = String::from("https://desgracadaoosu.games/#ranking");
 
                 EmbedHeader::title(text, url)
             }

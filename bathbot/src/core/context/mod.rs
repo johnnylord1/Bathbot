@@ -186,10 +186,16 @@ impl Context {
         let osu_client_id = config.tokens.osu_client_id;
         let osu_client_secret = &config.tokens.osu_client_secret;
 
-        let osu = Osu::builder()
+        let mut osu_builder = Osu::builder()
             .client_id(osu_client_id)
             .client_secret(osu_client_secret.as_ref())
-            .ratelimit(10)
+            .ratelimit(8);
+
+        if let Ok(base_url) = std::env::var("OSU_API_BASE") {
+            osu_builder = osu_builder.base_url(base_url.trim_end_matches('/'));
+        }
+
+        let osu = osu_builder
             .build()
             .await
             .wrap_err("Failed to create osu client")?;
