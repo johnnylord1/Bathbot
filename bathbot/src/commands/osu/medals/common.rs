@@ -102,7 +102,7 @@ pub(super) async fn common(orig: CommandOrigin<'_>, mut args: MedalCommon<'_>) -
             Ok(Some(user_id)) => UserId::Id(user_id),
             Ok(None) => {
                 let content =
-                    "Since you're not linked with the `/link` command, you must specify two names.";
+                    "Since you're not linked with the `!link` command, you must specify two names.";
 
                 return orig.error(content).await;
             }

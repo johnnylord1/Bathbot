@@ -34,6 +34,13 @@ impl InteractionCommandKind {
         }
     }
 
+    pub fn is_registered(&self) -> bool {
+        match self {
+            InteractionCommandKind::Chat(cmd) => cmd.id.get().is_some(),
+            InteractionCommandKind::Message(cmd) => cmd.id.get().is_some(),
+        }
+    }
+
     pub fn id(&self) -> Id<CommandMarker> {
         match self {
             InteractionCommandKind::Chat(cmd) => *cmd.id.get().expect("missing command id"),

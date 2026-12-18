@@ -4,7 +4,7 @@ use eyre::Result;
 use futures::Future;
 use linkme::distributed_slice;
 use radix_trie::{Trie, TrieCommon, iter::Keys};
-use twilight_model::application::command::Command;
+use twilight_model::application::command::{Command, CommandType};
 
 pub use self::command::{InteractionCommandKind, MessageCommand, SlashCommand};
 
@@ -15,6 +15,19 @@ pub static __SLASH_COMMANDS: [SlashCommand] = [..];
 
 #[distributed_slice]
 pub static __MSG_COMMANDS: [MessageCommand] = [..];
+
+/// Chat commands without a prefix equivalent.
+const SLASH_ONLY: &[&str] = &[
+    "builder",
+    "config",
+    "higherlower",
+    "matchcompare",
+    "osekai",
+    "owner",
+    "render",
+    "serverleaderboard",
+    "skin",
+];
 
 static INTERACTION_COMMANDS: OnceLock<InteractionCommands> = OnceLock::new();
 
@@ -45,14 +58,23 @@ impl InteractionCommands {
         self.0.get(command).copied()
     }
 
+    /// Returns the command only if it is registered with Discord.
     pub fn get_command(command: &str) -> Option<InteractionCommandKind> {
-        Self::get().command(command)
+        Self::get()
+            .command(command)
+            .filter(InteractionCommandKind::is_registered)
     }
 
+    /// Commands to register with Discord. Chat commands that also exist as
+    /// prefix commands (`!rs`, `!top`, ...) are left out; only those without
+    /// a prefix version stay as slash commands.
     pub fn collect(&self) -> Vec<Command> {
         self.0
             .values()
             .map(InteractionCommandKind::create)
+            .filter(|cmd| {
+                cmd.kind != CommandType::ChatInput || SLASH_ONLY.contains(&cmd.name.as_str())
+            })
             .collect()
     }
 

@@ -43,7 +43,7 @@ pub struct Ct<'a> {
         desc = "Specify a linked discord user",
         help = "Instead of specifying an osu! username with the `name1` option, \
         you can use this option to choose a discord user.\n\
-        Only works on users who have used the `/link` command."
+        Only works on users who have used the `!link` command."
     )]
     discord1: Option<Id<UserMarker>>,
     #[command(desc = "Specify a linked discord user")]
@@ -166,7 +166,7 @@ pub(super) async fn top(orig: CommandOrigin<'_>, mut args: CompareTop<'_>) -> Re
             Ok(Some(user_id)) => UserId::Id(user_id),
             Ok(None) => {
                 let content =
-                    "Since you're not linked with the `/link` command, you must specify two names.";
+                    "Since you're not linked with the `!link` command, you must specify two names.";
 
                 return orig.error(content).await;
             }

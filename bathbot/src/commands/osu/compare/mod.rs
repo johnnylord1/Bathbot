@@ -173,7 +173,7 @@ pub struct CompareProfile<'a> {
         desc = "Specify a linked discord user",
         help = "Instead of specifying an osu! username with the `name1` option, \
         you can use this option to choose a discord user.\n\
-        Only works on users who have used the `/link` command."
+        Only works on users who have used the `!link` command."
     )]
     discord1: Option<Id<UserMarker>>,
     #[command(desc = "Specify a linked discord user")]
@@ -198,7 +198,7 @@ pub struct CompareTop<'a> {
         desc = "Specify a linked discord user",
         help = "Instead of specifying an osu! username with the `name1` option, \
         you can use this option to choose a discord user.\n\
-        Only works on users who have used the `/link` command."
+        Only works on users who have used the `!link` command."
     )]
     discord1: Option<Id<UserMarker>>,
     #[command(desc = "Specify a linked discord user")]
@@ -220,7 +220,7 @@ pub struct CompareMostPlayed<'a> {
         desc = "Specify a linked discord user",
         help = "Instead of specifying an osu! username with the `name1` option, \
         you can use this option to choose a discord user.\n\
-        Only works on users who have used the `/link` command."
+        Only works on users who have used the `!link` command."
     )]
     discord1: Option<Id<UserMarker>>,
     #[command(desc = "Specify a linked discord user")]

@@ -26,7 +26,7 @@ use crate::{
     Since only the cached data is used, no values are guaranteed to be up-to-date. \
     They're just snapshots from the last time the user was retrieved through a command.\n\n\
     There are three reasons why a user might be missing from the leaderboard:\n\
-    - They are not linked through the `/link` command\n\
+    - They are not linked through the `!link` command\n\
     - Their osu! user stats have not been cached yet. \
     Try using any command that retrieves the user, e.g. `/profile`, in order to cache them.\n\
     - Members of this server are not stored as such. Maybe let bade know :eyes:"
@@ -315,7 +315,7 @@ async fn slash_serverleaderboard(mut command: InteractionCommand) -> Result<()> 
             "No user data found for members of this server from that country".to_owned()
         } else {
             let link = InteractionCommands::get_command("link").map_or_else(
-                || "`/link`".to_owned(),
+                || "`!link`".to_owned(),
                 |cmd| cmd.mention("link").to_string(),
             );
 

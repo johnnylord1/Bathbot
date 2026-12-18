@@ -10,7 +10,6 @@ use twilight_model::id::{Id, marker::UserMarker};
 
 use crate::{
     Context,
-    core::commands::prefix::Args,
     util::{ChannelExt, InteractionCommandExt, interaction::InteractionCommand},
 };
 

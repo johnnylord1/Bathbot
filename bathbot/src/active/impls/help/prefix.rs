@@ -258,7 +258,7 @@ impl HelpPrefixMenu {
         );
 
         let link = InteractionCommands::get_command("link").map_or_else(
-            || "`/link`".to_owned(),
+            || "`!link`".to_owned(),
             |cmd| cmd.mention("link").to_string(),
         );
 

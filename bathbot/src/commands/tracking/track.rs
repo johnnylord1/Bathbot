@@ -168,6 +168,34 @@ const TRACK_USAGE: &str = "[limit=number] [username1] [username2] ...";
 #[flags(AUTHORITY, ONLY_GUILDS)]
 #[group(Tracking)]
 async fn prefix_track(msg: &Message, args: Args<'_>) -> Result<()> {
+    use crate::core::commands::prefix::Args as PrefixArgs;
+
+    // Accept the slash command's wording too: `track list`, `track add ...`
+    // and `track remove ...`.
+    let num = args.num;
+    let rest = args.rest().trim();
+    let (first, tail) = rest
+        .split_once(char::is_whitespace)
+        .map_or((rest, ""), |(first, tail)| (first, tail.trim_start()));
+
+    let (args, remove) = match first.to_ascii_lowercase().as_str() {
+        "list" => return super::tracklist(msg.into()).await,
+        "add" => (PrefixArgs::new(tail, num), false),
+        "remove" => (PrefixArgs::new(tail, num), true),
+        _ => (PrefixArgs::new(rest, num), false),
+    };
+
+    if remove {
+        return match TrackArgs::args(None, args).await {
+            Ok(args) => super::untrack(msg.into(), args).await,
+            Err(content) => {
+                msg.error(content).await?;
+
+                Ok(())
+            }
+        };
+    }
+
     match TrackArgs::args(Some(GameMode::Osu), args).await {
         Ok(args) => track(msg.into(), args).await,
         Err(content) => {
